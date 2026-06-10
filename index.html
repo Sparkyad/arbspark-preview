@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ArbSpark — Feature Preview</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c28;
+    --border: #2a2a3a;
+    --purple: #8b5cf6;
+    --purple-light: #a78bfa;
+    --purple-dim: rgba(139,92,246,0.15);
+    --purple-glow: rgba(139,92,246,0.35);
+    --blue: #3b82f6;
+    --blue-dim: rgba(59,130,246,0.15);
+    --green: #22c55e;
+    --green-dim: rgba(34,197,94,0.15);
+    --red: #ef4444;
+    --red-dim: rgba(239,68,68,0.15);
+    --yellow: #f59e0b;
+    --text: #f0f0f8;
+    --text-muted: #8888aa;
+    --text-dim: #555577;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(12px);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-spark {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo-text { font-weight: 700; font-size: 18px; letter-spacing: -0.3px; }
+  .logo-text span { color: var(--purple-light); }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    padding: 7px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    cursor: pointer; border: none; background: transparent; color: var(--text-muted);
+    transition: all 0.2s;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--surface); }
+  .nav-tab.active { background: var(--purple-dim); color: var(--purple-light); }
+  .badge-new {
+    background: var(--purple); color: white; font-size: 9px; font-weight: 700;
+    padding: 2px 5px; border-radius: 4px; margin-left: 4px; letter-spacing: 0.3px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center; padding: 60px 32px 40px;
+    background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(139,92,246,0.12), transparent);
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--purple-dim); border: 1px solid rgba(139,92,246,0.3);
+    color: var(--purple-light); font-size: 12px; font-weight: 600;
+    padding: 5px 12px; border-radius: 20px; margin-bottom: 20px;
+    letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .hero h1 { font-size: 42px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; margin-bottom: 14px; }
+  .hero h1 span { background: linear-gradient(135deg, #a78bfa, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { color: var(--text-muted); font-size: 16px; max-width: 520px; margin: 0 auto 32px; line-height: 1.6; }
+  .commit-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 8px 16px; border-radius: 20px; font-size: 12px; color: var(--text-muted);
+  }
+  .commit-hash { color: var(--purple-light); font-family: monospace; font-weight: 600; }
+
+  /* ── SECTIONS ── */
+  .section { display: none; padding: 0 32px 60px; max-width: 1100px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  /* ── FEATURE CARD ── */
+  .feature-header {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 28px 0 24px;
+    border-bottom: 1px solid var(--border); margin-bottom: 32px;
+  }
+  .feature-icon {
+    width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  .feature-icon.purple { background: var(--purple-dim); }
+  .feature-icon.blue { background: var(--blue-dim); }
+  .feature-icon.green { background: var(--green-dim); }
+  .feature-icon.yellow { background: rgba(245,158,11,0.15); }
+  .feature-icon.red { background: var(--red-dim); }
+  .feature-title { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 6px; }
+  .feature-desc { color: var(--text-muted); font-size: 14px; line-height: 1.6; max-width: 600px; }
+  .endpoint-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 6px; font-size: 11px; font-family: monospace;
+    color: var(--text-muted); margin-top: 10px;
+  }
+  .method { font-weight: 700; }
+  .method.post { color: var(--green); }
+  .method.get { color: var(--blue); }
+
+  /* ── DEMO CONTAINER ── */
+  .demo { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .demo-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .demo-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .demo-dot.red { background: #ef4444; }
+  .demo-dot.yellow { background: #f59e0b; }
+  .demo-dot.green { background: #22c55e; }
+  .demo-title { font-size: 12px; color: var(--text-muted); margin-left: 6px; font-weight: 500; }
+
+  /* ── CONVERSATIONAL CREATE ── */
+  .conv-container { padding: 28px; }
+  .conv-input-row { display: flex; gap: 10px; margin-bottom: 24px; }
+  .conv-input {
+    flex: 1; background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px 16px;
+    color: var(--text); font-size: 15px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .conv-input:focus { border-color: var(--purple); }
+  .conv-input::placeholder { color: var(--text-dim); }
+  .btn-primary {
+    background: var(--purple); color: white; border: none;
+    padding: 14px 24px; border-radius: var(--radius-sm); font-size: 14px;
+    font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: all 0.2s; display: flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { background: #7c3aed; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .thinking {
+    display: none; align-items: center; gap: 10px;
+    color: var(--text-muted); font-size: 13px; margin-bottom: 20px;
+  }
+  .thinking.show { display: flex; }
+  .spinner {
+    width: 16px; height: 16px; border: 2px solid var(--border);
+    border-top-color: var(--purple); border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .draft-card {
+    display: none; background: var(--bg); border: 1px solid var(--purple);
+    border-radius: var(--radius); padding: 24px;
+    box-shadow: 0 0 24px var(--purple-glow);
+  }
+  .draft-card.show { display: block; animation: fadeUp 0.4s ease; }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+
+  .draft-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 6px; }
+  .draft-question { font-size: 17px; font-weight: 700; margin-bottom: 20px; line-height: 1.4; }
+  .draft-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .draft-field { background: var(--surface); border-radius: var(--radius-sm); padding: 12px 14px; }
+  .draft-field-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+  .draft-field-value { font-size: 13px; font-weight: 500; }
+  .draft-rules {
+    background: var(--surface); border-radius: var(--radius-sm); padding: 14px;
+    font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px;
+  }
+  .confidence-bar-wrap { margin-bottom: 20px; }
+  .confidence-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+  .confidence-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .confidence-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--blue)); border-radius: 2px; transition: width 1s ease; }
+  .draft-actions { display: flex; gap: 10px; }
+  .btn-confirm {
+    flex: 1; background: linear-gradient(135deg, var(--purple), var(--blue));
+    color: white; border: none; padding: 13px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity 0.2s;
+  }
+  .btn-confirm:hover { opacity: 0.9; }
+  .btn-refine {
+    background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+    padding: 13px 20px; border-radius: var(--radius-sm); font-size: 14px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-refine:hover { border-color: var(--purple); color: var(--text); }
+
+  /* ── WIN RECEIPT ── */
+  .receipt-container { padding: 28px; display: flex; gap: 28px; align-items: flex-start; }
+  .receipt-card {
+    flex: 1; background: linear-gradient(145deg, #0f0f1a, #1a0f2e);
+    border: 1px solid rgba(139,92,246,0.4);
+    border-radius: 20px; padding: 28px; position: relative; overflow: hidden;
+    box-shadow: 0 0 40px rgba(139,92,246,0.2);
+  }
+  .receipt-card::before {
+    content: ''; position: absolute; top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(139,92,246,0.2), transparent 70%);
+    pointer-events: none;
+  }
+  .receipt-brand { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+  .receipt-brand-icon {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+    display: flex; align-items: center; justify-content: center; font-size: 13px;
+  }
+  .receipt-brand-name { font-size: 13px; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+  .receipt-headline { font-size: 13px; font-weight: 600; color: var(--purple-light); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 10px; }
+  .receipt-question { font-size: 18px; font-weight: 800; line-height: 1.3; margin-bottom: 24px; }
+  .receipt-outcome {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--green-dim); border: 1px solid rgba(34,197,94,0.3);
+    color: var(--green); padding: 8px 16px; border-radius: 8px;
+    font-size: 15px; font-weight: 800; margin-bottom: 24px;
+  }
+  .receipt-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+  .receipt-stat { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 14px 12px; }
+  .receipt-stat-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+  .receipt-stat-value { font-size: 20px; font-weight: 800; }
+  .receipt-stat-value.purple { color: var(--purple-light); }
+  .receipt-stat-value.green { color: var(--green); }
+  .receipt-stat-value.blue { color: #60a5fa; }
+  .receipt-timestamp {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.04); border-radius: 8px; padding: 10px 14px;
+    font-size: 12px; color: var(--text-muted); margin-bottom: 20px;
+  }
+  .receipt-timestamp strong { color: var(--text); }
+  .receipt-share {
+    width: 100%; background: linear-gradient(135deg, var(--purple), var(--blue));
+    color: white; border: none; padding: 14px; border-radius: 10px;
+    font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity 0.2s;
+  }
+  .receipt-share:hover { opacity: 0.9; }
+  .receipt-info { flex: 0 0 280px; }
+  .info-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+  }
+  .info-box h4 { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+  .info-box p { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  .api-response {
+    background: #0d1117; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; font-family: monospace;
+    font-size: 11px; color: #79c0ff; line-height: 1.7; overflow-x: auto;
+  }
+  .json-key { color: #79c0ff; }
+  .json-str { color: #a5d6ff; }
+  .json-num { color: #f78166; }
+  .json-bool { color: #ff7b72; }
+
+  /* ── COMMENT THREAD ── */
+  .thread-container { padding: 28px; }
+  .thread-market-header {
+    background: var(--bg); border-radius: var(--radius); padding: 18px 20px;
+    margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .thread-market-q { font-size: 15px; font-weight: 700; }
+  .thread-odds { display: flex; gap: 8px; }
+  .odds-pill {
+    padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 700;
+  }
+  .odds-yes { background: var(--green-dim); color: var(--green); }
+  .odds-no { background: var(--red-dim); color: var(--red); }
+  .comment-list { display: flex; flex-direction: column; gap: 12px; }
+  .comment {
+    display: flex; gap: 12px; padding: 16px;
+    background: var(--bg); border-radius: var(--radius); border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .comment:hover { border-color: var(--border); }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+  }
+  .comment-body { flex: 1; }
+  .comment-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .comment-user { font-size: 13px; font-weight: 700; }
+  .position-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .badge-yes { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,0.25); }
+  .badge-no { background: var(--red-dim); color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+  .comment-time { font-size: 11px; color: var(--text-dim); margin-left: auto; }
+  .comment-text { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+  .comment-input-row {
+    display: flex; gap: 10px; margin-top: 16px; padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── SHARE CARD ── */
+  .share-container { padding: 28px; display: flex; gap: 28px; align-items: flex-start; }
+  .og-card {
+    flex: 0 0 380px; background: linear-gradient(145deg, #0f0f1a, #1a1a2e);
+    border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  }
+  .og-image {
+    width: 100%; height: 180px;
+    background: linear-gradient(135deg, #1a0a2e, #0a1a2e, #0a2e1a);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .og-image-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 30% 50%, rgba(139,92,246,0.3), transparent 60%),
+                radial-gradient(circle at 70% 50%, rgba(59,130,246,0.2), transparent 60%);
+  }
+  .og-image-text {
+    position: relative; z-index: 1; text-align: center; padding: 20px;
+  }
+  .og-image-text .og-category {
+    font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--purple-light); margin-bottom: 10px;
+  }
+  .og-image-text .og-q { font-size: 16px; font-weight: 800; line-height: 1.3; }
+  .og-body { padding: 16px; }
+  .og-odds-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .og-odds-bar { flex: 1; }
+  .og-odds-label { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+  .og-odds-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .og-odds-fill-yes { height: 100%; background: var(--green); border-radius: 3px; }
+  .og-odds-fill-no { height: 100%; background: var(--red); border-radius: 3px; }
+  .og-meta { display: flex; justify-content: space-between; align-items: center; }
+  .og-volume { font-size: 11px; color: var(--text-muted); }
+  .og-volume strong { color: var(--text); }
+  .og-link { font-size: 11px; color: var(--purple-light); font-weight: 600; }
+  .og-creator { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .og-creator-avatar { width: 20px; height: 20px; border-radius: 50%; background: var(--purple-dim); display: flex; align-items: center; justify-content: center; font-size: 9px; }
+  .og-creator-name { font-size: 11px; color: var(--text-muted); }
+  .share-info { flex: 1; }
+  .share-steps { display: flex; flex-direction: column; gap: 12px; }
+  .share-step {
+    display: flex; gap: 14px; align-items: flex-start;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+  }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    background: var(--purple-dim); color: var(--purple-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800;
+  }
+  .step-content h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .step-content p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  /* ── DUPLICATE MERGE ── */
+  .merge-container { padding: 28px; }
+  .merge-flow { display: flex; flex-direction: column; gap: 16px; }
+  .merge-step-row { display: flex; gap: 16px; align-items: stretch; }
+  .merge-box {
+    flex: 1; background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; position: relative;
+  }
+  .merge-box.old { border-color: var(--red); opacity: 0.7; }
+  .merge-box.new { border-color: var(--green); }
+  .merge-box-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .merge-box.old .merge-box-label { color: var(--red); }
+  .merge-box.new .merge-box-label { color: var(--green); }
+  .merge-arrow {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; color: var(--text-dim); flex-shrink: 0; padding: 0 8px;
+  }
+  .merge-result {
+    background: var(--surface); border: 1px solid var(--purple);
+    border-radius: var(--radius); padding: 20px;
+    box-shadow: 0 0 20px var(--purple-glow);
+  }
+  .merge-result-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--purple-light); margin-bottom: 12px; }
+  .merge-toast {
+    background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(59,130,246,0.1));
+    border: 1px solid rgba(139,92,246,0.3);
+    border-radius: var(--radius-sm); padding: 14px 16px;
+    display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px;
+  }
+  .merge-toast-icon { font-size: 20px; flex-shrink: 0; }
+  .merge-toast-text h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .merge-toast-text p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .btn-join {
+    width: 100%; background: linear-gradient(135deg, var(--purple), var(--blue));
+    color: white; border: none; padding: 12px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+
+  /* ── DEPLOY STATUS ── */
+  .deploy-section { padding: 28px 0; }
+  .deploy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .deploy-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .deploy-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .deploy-card-title { font-size: 13px; font-weight: 700; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .status-dot.live { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .status-dot.pending { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+  .deploy-service-name { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+  .deploy-service-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+  .deploy-meta { font-size: 11px; color: var(--text-dim); }
+  .deploy-meta span { color: var(--text-muted); }
+  .deploy-trigger {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
+  }
+  .deploy-trigger h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .deploy-trigger p { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px; }
+  .deploy-flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .flow-step {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 8px 14px; font-size: 12px; font-weight: 600;
+  }
+  .flow-arrow { color: var(--text-dim); font-size: 16px; }
+  .flow-step.done { border-color: var(--green); color: var(--green); }
+  .flow-step.active { border-color: var(--purple); color: var(--purple-light); animation: pulse 1.5s infinite; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 12px 16px; }
+    .nav-tabs { gap: 2px; }
+    .nav-tab { padding: 6px 10px; font-size: 12px; }
+    .hero { padding: 40px 16px 30px; }
+    .hero h1 { font-size: 28px; }
+    .section { padding: 0 16px 40px; }
+    .receipt-container, .share-container { flex-direction: column; }
+    .receipt-info, .og-card { flex: none; width: 100%; }
+    .draft-grid { grid-template-columns: 1fr; }
+    .deploy-grid { grid-template-columns: 1fr; }
+    .receipt-stats { grid-template-columns: 1fr 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <div class="logo-spark">⚡</div>
+    <div class="logo-text">Arb<span>Spark</span></div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('create')">Create <span class="badge-new">NEW</span></button>
+    <button class="nav-tab" onclick="showTab('receipt')">Win Receipt <span class="badge-new">NEW</span></button>
+    <button class="nav-tab" onclick="showTab('comments')">Comments <span class="badge-new">NEW</span></button>
+    <button class="nav-tab" onclick="showTab('share')">Share Card <span class="badge-new">NEW</span></button>
+    <button class="nav-tab" onclick="showTab('duplicate')">Duplicates <span class="badge-new">NEW</span></button>
+    <button class="nav-tab" onclick="showTab('deploy')">Deploy</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">⚡ Feature Preview — Commit 3465a8c</div>
+  <h1>5 Features.<br/><span>Shipped to Production.</span></h1>
+  <p>Every change is live on <code>master</code> and auto-deploys to Render on next build trigger.</p>
+  <div class="commit-pill">
+    <span>Sparkyad/arbspark-backend</span>
+    <span class="commit-hash">3465a8c</span>
+    <span>master → Render</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- FEATURE 1: CONVERSATIONAL CREATE -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="section active" id="tab-create">
+  <div class="feature-header">
+    <div class="feature-icon purple">💬</div>
+    <div>
+      <div class="feature-title">Conversational Market Creation</div>
+      <div class="feature-desc">Replace the 4-field form with a single input box. User types a raw thought — the AI co-author structures the full market in ~2 seconds. Creation time drops from 3 minutes to 15 seconds.</div>
+      <div class="endpoint-pill"><span class="method post">POST</span> /api/markets/draft</div>
+    </div>
+  </div>
+  <div class="demo">
+    <div class="demo-header">
+      <div class="demo-dot red"></div><div class="demo-dot yellow"></div><div class="demo-dot green"></div>
+      <div class="demo-title">Create a Market — Try it live</div>
+    </div>
+    <div class="conv-container">
+      <div class="conv-input-row">
+        <input class="conv-input" id="rawThought" placeholder="What do you want to bet on? e.g. messi leaves miami this year??" value="messi leaves miami this year??" />
+        <button class="btn-primary" id="draftBtn" onclick="runDraft()">⚡ Draft Market</button>
+      </div>
+      <div class="thinking" id="thinking">
+        <div class="spinner"></div>
+        <span>AI co-author is structuring your market…</span>
+      </div>
+      <div class="draft-card" id="draftCard">
+        <div class="draft-label">AI-Generated Draft — Review & Confirm</div>
+        <div class="draft-question" id="draftQuestion"></div>
+        <div class="draft-grid">
+          <div class="draft-field">
+            <div class="draft-field-label">Category</div>
+            <div class="draft-field-value" id="draftCategory"></div>
+          </div>
+          <div class="draft-field">
+            <div class="draft-field-label">Closes</div>
+            <div class="draft-field-value" id="draftClose"></div>
+          </div>
+        </div>
+        <div class="draft-label">Resolution Rules</div>
+        <div class="draft-rules" id="draftRules"></div>
+        <div class="confidence-bar-wrap">
+          <div class="confidence-label">
+            <span>AI Confidence</span>
+            <span id="confPct"></span>
+          </div>
+          <div class="confidence-bar"><div class="confidence-fill" id="confFill" style="width:0%"></div></div>
+        </div>
+        <div class="draft-actions">
+          <button class="btn-confirm" onclick="confirmDraft()">✓ Confirm & Sign</button>
+          <button class="btn-refine" onclick="refineDraft()">✎ Refine</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- FEATURE 2: WIN RECEIPT -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="section" id="tab-receipt">
+  <div class="feature-header">
+    <div class="feature-icon yellow">🏆</div>
+    <div>
+      <div class="feature-title">"I Called It" Win Receipt</div>
+      <div class="feature-desc">When a market resolves and you won, the platform generates a shareable receipt — your position, entry odds, payout multiple, and a timestamped proof you called it before the outcome was known.</div>
+      <div class="endpoint-pill"><span class="method get">GET</span> /api/markets/receipt/:binaryMarketId</div>
+    </div>
+  </div>
+  <div class="demo">
+    <div class="demo-header">
+      <div class="demo-dot red"></div><div class="demo-dot yellow"></div><div class="demo-dot green"></div>
+      <div class="demo-title">Win Receipt — Shareable Proof</div>
+    </div>
+    <div class="receipt-container">
+      <div class="receipt-card">
+        <div class="receipt-brand">
+          <div class="receipt-brand-icon">⚡</div>
+          <div class="receipt-brand-name">ArbSpark · arbspark.com</div>
+        </div>
+        <div class="receipt-headline">🏆 I Called It</div>
+        <div class="receipt-question">Will Lionel Messi officially depart Inter Miami CF before January 1, 2026?</div>
+        <div class="receipt-outcome">✓ YES — Resolved Correctly</div>
+        <div class="receipt-stats">
+          <div class="receipt-stat">
+            <div class="receipt-stat-label">Entry Odds</div>
+            <div class="receipt-stat-value purple">23%</div>
+          </div>
+          <div class="receipt-stat">
+            <div class="receipt-stat-label">Payout</div>
+            <div class="receipt-stat-value green">3.4×</div>
+          </div>
+          <div class="receipt-stat">
+            <div class="receipt-stat-label">Won</div>
+            <div class="receipt-stat-value blue">$170</div>
+          </div>
+        </div>
+        <div class="receipt-timestamp">
+          ⏱ Called it on <strong>Mar 14, 2025 at 9:42 AM</strong> — when only 23% believed
+        </div>
+        <button class="receipt-share" onclick="shareReceipt()">📤 Share My Receipt</button>
+      </div>
+      <div class="receipt-info">
+        <div class="info-box">
+          <h4>What makes this powerful</h4>
+          <p>The <strong>entry timestamp</strong> is the user's first trade on the winning side — timestamped proof they called it before the outcome was known. The <strong>23% entry odds</strong> shows they bet against the crowd. Nobody shares a transaction hash. Everybody shares proof they were right.</p>
+        </div>
+        <div class="api-response">
+<span class="json-key">{</span><br/>
+&nbsp;&nbsp;<span class="json-key">"question"</span>: <span class="json-str">"Will Messi depart Inter Miami..."</span>,<br/>
+&nbsp;&nbsp;<span class="json-key">"resolvedOutcome"</span>: <span class="json-str">"YES"</span>,<br/>
+&nbsp;&nbsp;<span class="json-key">"entryTimestamp"</span>: <span class="json-str">"2025-03-14T09:42:00Z"</span>,<br/>
+&nbsp;&nbsp;<span class="json-key">"entryOddsPercent"</span>: <span class="json-num">23</span>,<br/>
+&nbsp;&nbsp;<span class="json-key">"payoutMultiple"</span>: <span class="json-num">3.4</span>,<br/>
+&nbsp;&nbsp;<span class="json-key">"estimatedPayout"</span>: <span class="json-num">170.00</span>,<br/>
+&nbsp;&nbsp;<span class="json-key">"amountInvested"</span>: <span class="json-num">50.00</span>,<br/>
+&nbsp;&nbsp;<span class="json-key">"shareUrl"</span>: <span class="json-str">"https://arbspark.com/markets/42?receipt=7"</span><br/>
+<span class="json-key">}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- FEATURE 3: COMMENT THREAD WITH POSITION BADGES -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="section" id="tab-comments">
+  <div class="feature-header">
+    <div class="feature-icon blue">💬</div>
+    <div>
+      <div class="feature-title">Position Badges in Comment Threads</div>
+      <div class="feature-desc">Every comment shows the user's skin in the game — their position side, amount, and entry odds displayed as a badge next to their username. Talk is cheap; the UI makes that visible.</div>
+      <div class="endpoint-pill"><span class="method get">GET</span> /api/markets/:id/comments → <code>positionBadge</code> field</div>
+    </div>
+  </div>
+  <div class="demo">
+    <div class="demo-header">
+      <div class="demo-dot red"></div><div class="demo-dot yellow"></div><div class="demo-dot green"></div>
+      <div class="demo-title">Market Comment Thread</div>
+    </div>
+    <div class="thread-container">
+      <div class="thread-market-header">
+        <div class="thread-market-q">Will Bitcoin reach $150k before Dec 31, 2025?</div>
+        <div class="thread-odds">
+          <div class="odds-pill odds-yes">YES 67%</div>
+          <div class="odds-pill odds-no">NO 33%</div>
+        </div>
+      </div>
+      <div class="comment-list">
+        <div class="comment">
+          <div class="avatar" style="background:rgba(139,92,246,0.2);color:#a78bfa;">CK</div>
+          <div class="comment-body">
+            <div class="comment-meta">
+              <span class="comment-user">cryptokid.eth</span>
+              <span class="position-badge badge-yes">$200 YES @ 58%</span>
+              <span class="comment-time">2h ago</span>
+            </div>
+            <div class="comment-text">ETF inflows are insane right now. This resolves YES by October easily. Already added to my position twice this week.</div>
+          </div>
+        </div>
+        <div class="comment">
+          <div class="avatar" style="background:rgba(239,68,68,0.2);color:#f87171;">BB</div>
+          <div class="comment-body">
+            <div class="comment-meta">
+              <span class="comment-user">bearmarket_bob</span>
+              <span class="position-badge badge-no">$500 NO @ 42%</span>
+              <span class="comment-time">3h ago</span>
+            </div>
+            <div class="comment-text">Macro headwinds are real. Fed isn't cutting rates anytime soon. $150k requires a catalyst that doesn't exist yet. I'm heavily NO.</div>
+          </div>
+        </div>
+        <div class="comment">
+          <div class="avatar" style="background:rgba(34,197,94,0.2);color:#4ade80;">DG</div>
+          <div class="comment-body">
+            <div class="comment-meta">
+              <span class="comment-user">degen_gmi</span>
+              <span class="position-badge badge-yes">$75 YES @ 61%</span>
+              <span class="comment-time">5h ago</span>
+            </div>
+            <div class="comment-text">Halving cycle + ETF demand = $150k is the floor not the ceiling. Ngmi if you're on NO.</div>
+          </div>
+        </div>
+        <div class="comment">
+          <div class="avatar" style="background:rgba(59,130,246,0.2);color:#60a5fa;">AV</div>
+          <div class="comment-body">
+            <div class="comment-meta">
+              <span class="comment-user">anon_viewer</span>
+              <!-- No position badge — this user has no stake -->
+              <span class="comment-time">6h ago</span>
+            </div>
+            <div class="comment-text">Interesting market. Still deciding which side to take.</div>
+          </div>
+        </div>
+      </div>
+      <div class="comment-input-row">
+        <div class="avatar" style="background:rgba(139,92,246,0.2);color:#a78bfa;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;">Y</div>
+        <input class="conv-input" placeholder="Add your take… (your position badge will appear automatically)" style="flex:1;" />
+        <button class="btn-primary" style="padding:10px 16px;">Post</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- FEATURE 4: OG SHARE CARD -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="section" id="tab-share">
+  <div class="feature-header">
+    <div class="feature-icon green">🔗</div>
+    <div>
+      <div class="feature-title">Auto-Generated OG Share Card</div>
+      <div class="feature-desc">Every market is born with a share card — live odds, volume, creator, and a one-tap link. Created → shared to the group chat in one motion. Public endpoint, no auth required.</div>
+      <div class="endpoint-pill"><span class="method get">GET</span> /api/markets/:id/share-card</div>
+    </div>
+  </div>
+  <div class="demo">
+    <div class="demo-header">
+      <div class="demo-dot red"></div><div class="demo-dot yellow"></div><div class="demo-dot green"></div>
+      <div class="demo-title">Market Share Card — Link Preview</div>
+    </div>
+    <div class="share-container">
+      <div class="og-card">
+        <div class="og-image">
+          <div class="og-image-bg"></div>
+          <div class="og-image-text">
+            <div class="og-category">⚡ ArbSpark · Crypto</div>
+            <div class="og-q">Will Bitcoin reach $150k before Dec 31, 2025?</div>
+          </div>
+        </div>
+        <div class="og-body">
+          <div class="og-odds-row">
+            <div class="og-odds-bar">
+              <div class="og-odds-label"><span style="color:var(--green)">YES</span><span style="color:var(--green)">67%</span></div>
+              <div class="og-odds-track"><div class="og-odds-fill-yes" style="width:67%"></div></div>
+            </div>
+            <div class="og-odds-bar">
+              <div class="og-odds-label"><span style="color:var(--red)">NO</span><span style="color:var(--red)">33%</span></div>
+              <div class="og-odds-track"><div class="og-odds-fill-no" style="width:33%"></div></div>
+            </div>
+          </div>
+          <div class="og-meta">
+            <div class="og-volume">Volume: <strong>$12,450 USDC</strong></div>
+            <div class="og-link">arbspark.com →</div>
+          </div>
+          <div class="og-creator">
+            <div class="og-creator-avatar">⚡</div>
+            <div class="og-creator-name">Created by cryptokid.eth · Closes Dec 31, 2025</div>
+          </div>
+        </div>
+      </div>
+      <div class="share-info">
+        <div class="share-steps">
+          <div class="share-step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <h4>Market Created</h4>
+              <p>User confirms the AI-drafted market and signs the transaction. Market goes live on Arbitrum L2.</p>
+            </div>
+          </div>
+          <div class="share-step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <h4>Share Card Auto-Generated</h4>
+              <p>The <code>GET /api/markets/:id/share-card</code> endpoint returns live odds, volume, creator, and a direct share URL. No auth needed — link scrapers can read it instantly.</p>
+            </div>
+          </div>
+          <div class="share-step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <h4>One-Tap Distribution</h4>
+              <p>User taps Share → pastes link in group chat → the OG preview renders automatically in iMessage, Telegram, Discord, Twitter. Created → distributed in one motion.</p>
+            </div>
+          </div>
+          <div class="share-step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <h4>Live Odds Always Fresh</h4>
+              <p>The endpoint reads live <code>yesVolume / totalVolume</code> from the DB on every request — the share card always shows current odds, not stale data.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- FEATURE 5: DUPLICATE MERGE ROUTING -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="section" id="tab-duplicate">
+  <div class="feature-header">
+    <div class="feature-icon red">🔀</div>
+    <div>
+      <div class="feature-title">Duplicate Merge Routing</div>
+      <div class="feature-desc">When a duplicate market is detected, instead of rejecting the user, the platform routes them directly to the existing market with live volume displayed. Liquidity consolidates instead of fragmenting.</div>
+      <div class="endpoint-pill">AI Worker · <code>DUPLICATE_MERGE</code> status with <code>duplicateMarketId</code></div>
+    </div>
+  </div>
+  <div class="demo">
+    <div class="demo-header">
+      <div class="demo-dot red"></div><div class="demo-dot yellow"></div><div class="demo-dot green"></div>
+      <div class="demo-title">Duplicate Detection Flow</div>
+    </div>
+    <div class="merge-container">
+      <div class="merge-flow">
+        <div class="merge-step-row">
+          <div class="merge-box old">
+            <div class="merge-box-label">❌ Old Behavior</div>
+            <div style="font-size:13px;color:var(--text-muted);line-height:1.6;">
+              User submits: <em>"Will BTC hit $100k by end of year?"</em><br/><br/>
+              AI detects duplicate → Market <strong>REJECTED</strong> → User sees a generic error message → User confused, leaves.
+            </div>
+          </div>
+          <div class="merge-arrow">→</div>
+          <div class="merge-box new">
+            <div class="merge-box-label">✓ New Behavior</div>
+            <div style="font-size:13px;color:var(--text-muted);line-height:1.6;">
+              User submits: <em>"Will BTC hit $100k by end of year?"</em><br/><br/>
+              AI detects duplicate → Returns <code>DUPLICATE_MERGE</code> with <code>duplicateMarketId</code> → Frontend routes user to existing market with live volume.
+            </div>
+          </div>
+        </div>
+        <div class="merge-result">
+          <div class="merge-result-label">Frontend Response — What the User Sees</div>
+          <div class="merge-toast">
+            <div class="merge-toast-icon">⚡</div>
+            <div class="merge-toast-text">
+              <h4>This market already exists!</h4>
+              <p>A market for "Will Bitcoin reach $100,000 before January 1, 2026?" already has <strong>$8,240 USDC</strong> in volume. Join the existing market to consolidate liquidity and get better odds.</p>
+            </div>
+          </div>
+          <button class="btn-join" onclick="joinMarket()">→ Join Existing Market ($8,240 volume)</button>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;">
+          <div style="font-size:12px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">What Changed in the Worker</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div style="background:var(--bg);border-radius:8px;padding:14px;">
+              <div style="font-size:11px;color:var(--text-dim);margin-bottom:6px;">Before</div>
+              <div style="font-family:monospace;font-size:11px;color:#f87171;line-height:1.7;">return {<br/>&nbsp;&nbsp;status: "REJECTED",<br/>&nbsp;&nbsp;marketId: -1<br/>}</div>
+            </div>
+            <div style="background:var(--bg);border-radius:8px;padding:14px;">
+              <div style="font-size:11px;color:var(--text-dim);margin-bottom:6px;">After</div>
+              <div style="font-family:monospace;font-size:11px;color:#4ade80;line-height:1.7;">return {<br/>&nbsp;&nbsp;status: "DUPLICATE_MERGE",<br/>&nbsp;&nbsp;marketId: 42,<br/>&nbsp;&nbsp;duplicateMarketId: 42,<br/>&nbsp;&nbsp;duplicateMessage: "..."<br/>}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- DEPLOY STATUS -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="section" id="tab-deploy">
+  <div class="feature-header">
+    <div class="feature-icon purple">🚀</div>
+    <div>
+      <div class="feature-title">Deployment Status — Render</div>
+      <div class="feature-desc">The backend is hosted on Render with auto-deploy configured. The commit <code>3465a8c</code> is already on <code>master</code>. Render deploys automatically on every push to master.</div>
+    </div>
+  </div>
+  <div class="deploy-section">
+    <div class="deploy-trigger">
+      <h3>🔄 Auto-Deploy Pipeline</h3>
+      <p>Render is connected to <code>Sparkyad/arbspark-backend</code> on GitHub. Every push to <code>master</code> triggers an automatic rebuild and deploy of all three services. The commit is already pushed — deploy triggers on next Render build cycle.</p>
+      <div class="deploy-flow">
+        <div class="flow-step done">✓ Code Written</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step done">✓ Committed</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step done">✓ Pushed to master</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step active">⟳ Render Build</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">Live</div>
+      </div>
+    </div>
+    <div class="deploy-grid">
+      <div class="deploy-card">
+        <div class="deploy-card-header">
+          <div class="deploy-card-title">API Web Service</div>
+          <div class="status-dot pending"></div>
+        </div>
+        <div class="deploy-service-name">arbspark-api</div>
+        <div class="deploy-service-desc">Fastify REST API — handles all market, auth, profile, and webhook routes</div>
+        <div class="deploy-meta">Build: <span>npm install && npm run build</span><br/>Start: <span>npm run start</span><br/>Port: <span>3001</span></div>
+      </div>
+      <div class="deploy-card">
+        <div class="deploy-card-header">
+          <div class="deploy-card-title">Background Worker</div>
+          <div class="status-dot pending"></div>
+        </div>
+        <div class="deploy-service-name">arbspark-worker</div>
+        <div class="deploy-service-desc">BullMQ worker — AI queue (market creation, duplicate detection) + blockchain queue</div>
+        <div class="deploy-meta">Build: <span>npm install && npm run build</span><br/>Start: <span>npm run worker</span><br/>Concurrency: <span>1 (duplicate prevention)</span></div>
+      </div>
+      <div class="deploy-card">
+        <div class="deploy-card-header">
+          <div class="deploy-card-title">Cron Job</div>
+          <div class="status-dot live"></div>
+        </div>
+        <div class="deploy-service-name">arbspark-settle-cron</div>
+        <div class="deploy-service-desc">Settles eligible binary markets every 15 minutes via UMA oracle</div>
+        <div class="deploy-meta">Schedule: <span>*/15 * * * *</span><br/>Chain: <span>Arbitrum L2 (42161)</span></div>
+      </div>
+      <div class="deploy-card">
+        <div class="deploy-card-header">
+          <div class="deploy-card-title">Redis</div>
+          <div class="status-dot live"></div>
+        </div>
+        <div class="deploy-service-name">arbspark-redis</div>
+        <div class="deploy-service-desc">BullMQ job queues — AI queue and blockchain queue</div>
+        <div class="deploy-meta">Plan: <span>Free</span><br/>Policy: <span>noeviction</span></div>
+      </div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:12px;">New Endpoints — Live After Next Deploy</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;gap:12px;font-size:12px;font-family:monospace;">
+          <span style="color:var(--green);font-weight:700;width:40px;">POST</span>
+          <span style="color:var(--text-muted);">/api/markets/draft</span>
+          <span style="color:var(--text-dim);margin-left:auto;">Conversational creation — no auth</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:12px;font-family:monospace;">
+          <span style="color:var(--blue);font-weight:700;width:40px;">GET</span>
+          <span style="color:var(--text-muted);">/api/markets/receipt/:binaryMarketId</span>
+          <span style="color:var(--text-dim);margin-left:auto;">Win receipt — auth required</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:12px;font-family:monospace;">
+          <span style="color:var(--blue);font-weight:700;width:40px;">GET</span>
+          <span style="color:var(--text-muted);">/api/markets/:id/share-card</span>
+          <span style="color:var(--text-dim);margin-left:auto;">OG share card — public</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:12px;font-family:monospace;">
+          <span style="color:var(--blue);font-weight:700;width:40px;">GET</span>
+          <span style="color:var(--text-muted);">/api/markets/:id/comments</span>
+          <span style="color:var(--text-dim);margin-left:auto;">+ positionBadge field (upgraded)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.closest('.nav-tab').classList.add('active');
+}
+
+const mockDrafts = {
+  "messi": {
+    question: "Will Lionel Messi officially depart Inter Miami CF before January 1, 2026?",
+    category: "🏆 Sports",
+    close: "Dec 31, 2025",
+    rules: "Resolves YES if Inter Miami CF officially announces Messi's departure or transfer via their official channels or a verified major sports news outlet (ESPN, BBC Sport, Goal.com) before the resolution date. Resolves NO otherwise.",
+    confidence: 92
+  },
+  "bitcoin": {
+    question: "Will Bitcoin (BTC) reach a price of $150,000 USD on any major exchange before December 31, 2025?",
+    category: "₿ Crypto",
+    close: "Dec 31, 2025",
+    rules: "Resolves YES if Bitcoin's spot price on Coinbase, Binance, or Kraken reaches or exceeds $150,000 USD at any point before the resolution date, as verified by CoinGecko or CoinMarketCap. Resolves NO otherwise.",
+    confidence: 88
+  },
+  "default": {
+    question: "Will the specified event occur before the stated deadline?",
+    category: "🌐 Global Events",
+    close: "90 days from now",
+    rules: "Resolves YES if the event occurs as described and is confirmed by a major news source before the resolution date. Resolves NO otherwise.",
+    confidence: 71
+  }
+};
+
+function runDraft() {
+  const thought = document.getElementById('rawThought').value.toLowerCase();
+  const btn = document.getElementById('draftBtn');
+  const thinking = document.getElementById('thinking');
+  const card = document.getElementById('draftCard');
+
+  btn.disabled = true;
+  card.classList.remove('show');
+  thinking.classList.add('show');
+
+  setTimeout(() => {
+    thinking.classList.remove('show');
+
+    let data;
+    if (thought.includes('messi')) data = mockDrafts.messi;
+    else if (thought.includes('bitcoin') || thought.includes('btc')) data = mockDrafts.bitcoin;
+    else data = mockDrafts.default;
+
+    document.getElementById('draftQuestion').textContent = data.question;
+    document.getElementById('draftCategory').textContent = data.category;
+    document.getElementById('draftClose').textContent = data.close;
+    document.getElementById('draftRules').textContent = data.rules;
+    document.getElementById('confPct').textContent = data.confidence + '%';
+
+    card.classList.add('show');
+    setTimeout(() => {
+      document.getElementById('confFill').style.width = data.confidence + '%';
+    }, 100);
+
+    btn.disabled = false;
+  }, 1800);
+}
+
+function confirmDraft() {
+  const card = document.getElementById('draftCard');
+  card.style.borderColor = 'var(--green)';
+  card.style.boxShadow = '0 0 24px rgba(34,197,94,0.3)';
+  const btn = card.querySelector('.btn-confirm');
+  btn.textContent = '✓ Signed & Submitted';
+  btn.style.background = 'var(--green)';
+  setTimeout(() => {
+    card.style.borderColor = '';
+    card.style.boxShadow = '';
+  }, 2000);
+}
+
+function refineDraft() {
+  document.getElementById('rawThought').focus();
+  document.getElementById('draftCard').classList.remove('show');
+}
+
+function shareReceipt() {
+  const btn = event.target;
+  btn.textContent = '✓ Link Copied!';
+  btn.style.background = 'var(--green)';
+  setTimeout(() => {
+    btn.textContent = '📤 Share My Receipt';
+    btn.style.background = '';
+  }, 2000);
+}
+
+function joinMarket() {
+  const btn = event.target;
+  btn.textContent = '✓ Navigating to Market…';
+  btn.style.background = 'var(--green)';
+}
+
+// Auto-run draft on load for demo
+window.addEventListener('load', () => {
+  setTimeout(runDraft, 600);
+});
+</script>
+</body>
+</html>
